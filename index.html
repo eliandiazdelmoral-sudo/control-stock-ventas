@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Stock y Ventas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGIN / REGISTRO DE USUARIOS -->
+    <div id="pantalla-login" class="login-contenedor">
+        <div class="login-caja">
+            <h2>Acceso al Sistema</h2>
+            <p class="subtitulo">Limpieza y Perfumería</p>
+            
+            <form id="form-login">
+                <div class="campo">
+                    <label for="login-usuario">Usuario</label>
+                    <input type="text" id="login-usuario" placeholder="Ej: admin" required>
+                </div>
+                <div class="campo">
+                    <label for="login-pass">Contraseña</label>
+                    <input type="password" id="login-pass" placeholder="••••••" required>
+                </div>
+                <button type="submit" class="btn btn-morado btn-bloque">Ingresar</button>
+            </form>
+
+            <div class="login-extra">
+                <p>¿No tienes cuenta? <a href="#" id="btn-mostrar-registro">Crear usuario nuevo</a></p>
+                <small class="dato-demo">Usuario por defecto: <b>admin</b> | Clave: <b>1234</b></small>
+            </div>
+
+            <!-- Formulario oculto para crear nuevo usuario -->
+            <form id="form-registro-usuario" class="oculto">
+                <hr>
+                <h3>Nuevo Usuario</h3>
+                <div class="campo">
+                    <label for="reg-usuario">Nombre de Usuario</label>
+                    <input type="text" id="reg-usuario" required>
+                </div>
+                <div class="campo">
+                    <label for="reg-pass">Contraseña</label>
+                    <input type="password" id="reg-pass" required>
+                </div>
+                <div class="campo">
+                    <label for="reg-rol">Rol</label>
+                    <select id="reg-rol">
+                        <option value="Vendedor">Vendedor</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-verde btn-bloque">Guardar Usuario</button>
+                <button type="button" id="btn-cancelar-registro" class="btn btn-gris btn-bloque">Volver</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SISTEMA PRINCIPAL (Oculto hasta iniciar sesión) -->
+    <div id="sistema-principal" class="oculto">
+        
+        <!-- Barra Superior -->
+        <header class="navbar">
+            <div class="nav-marca">
+                <h1>Control de Negocio</h1>
+                <span id="info-usuario-activo" class="badge-usuario"></span>
+            </div>
+            <div class="nav-acciones">
+                <button id="btn-exportar" class="btn btn-claro" title="Descargar copia de seguridad">Respaldar Datos</button>
+                <button id="btn-cerrar-sesion" class="btn btn-rojo">Salir</button>
+            </div>
+        </header>
+
+        <!-- Menú de Navegación por Pestañas -->
+        <nav class="menu-tabs">
+            <button class="tab-btn activo" data-seccion="sec-ventas">🛒 Nueva Venta</button>
+            <button class="tab-btn" data-seccion="sec-inventario">📦 Inventario</button>
+            <button class="tab-btn" data-seccion="sec-reportes">📊 Reportes y Ganancias</button>
+        </nav>
+
+        <main class="contenedor">
+
+            <!-- TARJETAS DE RESUMEN RÁPIDO -->
+            <section class="resumen-grid">
+                <div class="tarjeta-kpi kpi-ventas">
+                    <span>Ventas de Hoy</span>
+                    <h3 id="kpi-ventas-hoy">$0</h3>
+                </div>
+                <div class="tarjeta-kpi kpi-ganancia">
+                    <span>Ganancia del Mes</span>
+                    <h3 id="kpi-ganancia-mes">$0</h3>
+                </div>
+                <div class="tarjeta-kpi kpi-stock">
+                    <span>Productos con Poco Stock</span>
+                    <h3 id="kpi-bajo-stock">0</h3>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 1: PUNTO DE VENTA (REGISTRAR VENTAS) -->
+            <section id="sec-ventas" class="seccion-panel borde-verde">
+                <div class="panel-header header-verde">
+                    <h2>Registrar Venta</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="venta-grid">
+                        <!-- Selector de productos -->
+                        <div class="venta-busqueda">
+                            <div class="campo">
+                                <label for="buscar-venta">Buscar producto para vender</label>
+                                <input type="text" id="buscar-venta" placeholder="Escribe el nombre o categoría...">
+                            </div>
+                            <div id="lista-productos-venta" class="lista-seleccion"></div>
+                        </div>
+
+                        <!-- Carrito actual -->
+                        <div class="venta-carrito">
+                            <h3>Detalle de la Venta Actual</h3>
+                            <div class="tabla-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th>Cant.</th>
+                                            <th>Subtotal</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-carrito">
+                                        <tr><td colspan="4" class="texto-centro">Aún no agregaste productos</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="carrito-total">
+                                <span>Total a cobrar:</span>
+                                <strong id="total-carrito">$0</strong>
+                            </div>
+                            <button id="btn-confirmar-venta" class="btn btn-verde btn-bloque btn-grande">Confirmar Venta</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: CONTROL DE INVENTARIO (ALTA, BAJA, MODIFICACIÓN) -->
+            <section id="sec-inventario" class="seccion-panel borde-morado oculto">
+                <div class="panel-header header-morado">
+                    <h2>Gestión de Productos y Stock</h2>
+                </div>
+                <div class="panel-body">
+                    
+                    <!-- Formulario para agregar o editar producto -->
+                    <form id="form-producto" class="form-grid">
+                        <input type="hidden" id="prod-id">
+                        
+                        <div class="campo">
+                            <label for="prod-nombre">Nombre del Producto</label>
+                            <input type="text" id="prod-nombre" placeholder="Ej: Lavandina 2L" required>
+                        </div>
+                        
+                        <div class="campo">
+                            <label for="prod-categoria">Categoría</label>
+                            <select id="prod-categoria">
+                                <option value="Limpieza">Limpieza</option>
+                                <option value="Perfumería">Perfumería</option>
+                                <option value="Sueltos">Productos Sueltos</option>
+                                <option value="Accesorios">Accesorios</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="prod-costo">Precio de Costo ($)</label>
+                            <input type="number" id="prod-costo" min="0" step="0.01" placeholder="Ej: 800" required>
+                        </div>
+
+                        <div class="campo">
+                            <label for="prod-precio">Precio de Venta ($)</label>
+                            <input type="number" id="prod-precio" min="0" step="0.01" placeholder="Ej: 1200" required>
+                        </div>
+
+                        <div class="campo">
+                            <label for="prod-stock">Stock Actual (Unidades/Litros)</label>
+                            <input type="number" id="prod-stock" min="0" placeholder="Ej: 20" required>
+                        </div>
+
+                        <div class="campo-botones">
+                            <button type="submit" id="btn-guardar-prod" class="btn btn-morado">Guardar Producto</button>
+                            <button type="button" id="btn-cancelar-edicion" class="btn btn-gris oculto">Cancelar Edición</button>
+                        </div>
+                    </form>
+
+                    <hr>
+
+                    <!-- Buscador de inventario -->
+                    <div class="buscador-barra">
+                        <input type="text" id="buscar-inventario" placeholder="🔍 Buscar producto por nombre o categoría...">
+                    </div>
+
+                    <!-- Tabla de productos -->
+                    <div class="tabla-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Costo</th>
+                                    <th>Venta</th>
+                                    <th>Stock</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-inventario"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: REPORTES Y GRÁFICOS -->
+            <section id="sec-reportes" class="seccion-panel borde-azul oculto">
+                <div class="panel-header header-azul">
+                    <h2>Reportes de Ventas y Ganancias</h2>
+                </div>
+                <div class="panel-body">
+                    
+                    <!-- Gráfico Visual Simple de Barras -->
+                    <div class="grafico-caja">
+                        <h3>Rendimiento por Categoría (Ingresos Totales del Mes)</h3>
+                        <p class="subtitulo-grafico">Comparativa visual de cuánto dinero genera cada rubro</p>
+                        <div id="grafico-categorias" class="grafico-barras"></div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Resumen Numérico Mensual -->
+                    <div class="resumen-mensual-caja">
+                        <div class="dato-mes">
+                            <span>Total Vendido en el Mes:</span>
+                            <strong id="rep-total-mes">$0</strong>
+                        </div>
+                        <div class="dato-mes">
+                            <span>Costo de Mercadería Vendida:</span>
+                            <strong id="rep-costo-mes">$0</strong>
+                        </div>
+                        <div class="dato-mes destacado-ganancia">
+                            <span>Ganancia Neta del Mes:</span>
+                            <strong id="rep-ganancia-mes">$0</strong>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Historial de Ventas del Día -->
+                    <h3>Ventas Realizadas Hoy</h3>
+                    <div class="tabla-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Hora</th>
+                                    <th>Vendedor</th>
+                                    <th>Detalle</th>
+                                    <th>Total</th>
+                                    <th>Ganancia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-ventas-hoy"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
